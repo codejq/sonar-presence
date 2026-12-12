@@ -1,0 +1,9 @@
+data: 600 synthetic sessions (placeholder, not real data)
+train windows: 10080, val windows: 2520
+val accuracy (3 classes): 0.977
+val presence accuracy (person vs empty): 0.979
+confusion (rows true, cols predicted) empty still moving
+[[822  14   4]
+ [ 34 764   0]
+ [  0   5 877]]
+export check, max |prob diff| vs Keras: spnn 1.19e-07, tflite 1.02e-08

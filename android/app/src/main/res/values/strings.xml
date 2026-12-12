@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sonar Presence</string>
+    <string name="idle">Not running</string>
+    <string name="person">Person in the room</string>
+    <string name="no_person">No one detected</string>
+    <string name="warming_up">Listening…</string>
+    <string name="start_live">Start live</string>
+    <string name="stop">Stop</string>
+    <string name="record">Record session</string>
+    <string name="section_label">Recording label</string>
+    <string name="label_empty">Empty</string>
+    <string name="label_still">Still person</string>
+    <string name="label_moving">Moving</string>
+    <string name="label_other">Other</string>
+    <string name="hint_room">Room name</string>
+    <string name="hint_position">Phone position (for example: desk, face up, 1 m high)</string>
+    <string name="hint_people">People in the room</string>
+    <string name="hint_notes">Notes</string>
+    <string name="hint_countdown">Countdown (s)</string>
+    <string name="hint_duration">Duration (s)</string>
+    <string name="section_signal">Signal</string>
+    <string name="hint_f0">Start Hz</string>
+    <string name="hint_f1">End Hz</string>
+    <string name="hint_chirp">Chirp length (ms)</string>
+    <string name="hint_amplitude">Amplitude (0 to 1)</string>
+    <string name="period">Chirp period (sets maximum range)</string>
+    <string name="mic_mode">Microphone mode</string>
+    <string name="section_check">Device check</string>
+    <string name="device_check">Check speaker and mic</string>
+    <string name="use_band">Use suggested band</string>
+    <string name="section_data">Recordings</string>
+    <string name="export">Export all recordings (zip)</string>
+</resources>

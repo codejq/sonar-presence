@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvPresence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#E0E0E0"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="@string/idle"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvProbs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="4dp"
+            android:textSize="13sp" />
+
+        <com.sonarpresence.recorder.RangeTimeView
+            android:id="@+id/rangeView"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="8dp">
+
+            <Button
+                android:id="@+id/btnLive"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/start_live" />
+
+            <Button
+                android:id="@+id/btnRecord"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/record" />
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/section_label" />
+
+        <RadioGroup
+            android:id="@+id/rgLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton android:id="@+id/rbEmpty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/label_empty" />
+            <RadioButton android:id="@+id/rbStill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/label_still" />
+            <RadioButton android:id="@+id/rbMoving" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/label_moving" />
+            <RadioButton android:id="@+id/rbOther" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/label_other" />
+        </RadioGroup>
+
+        <EditText android:id="@+id/etRoom" style="@style/Field" android:hint="@string/hint_room" android:inputType="text" />
+        <EditText android:id="@+id/etPosition" style="@style/Field" android:hint="@string/hint_position" android:inputType="text" />
+        <EditText android:id="@+id/etPeople" style="@style/Field" android:hint="@string/hint_people" android:inputType="number" />
+        <EditText android:id="@+id/etNotes" style="@style/Field" android:hint="@string/hint_notes" android:inputType="textMultiLine" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText android:id="@+id/etCountdown" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/hint_countdown" android:inputType="number" />
+            <EditText android:id="@+id/etDuration" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/hint_duration" android:inputType="number" />
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/section_signal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText android:id="@+id/etF0" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/hint_f0" android:inputType="number" />
+            <EditText android:id="@+id/etF1" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/hint_f1" android:inputType="number" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText android:id="@+id/etChirpMs" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/hint_chirp" android:inputType="numberDecimal" />
+            <EditText android:id="@+id/etAmplitude" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/hint_amplitude" android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <TextView style="@style/Hint" android:text="@string/period" />
+        <Spinner android:id="@+id/spPeriod" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView style="@style/Hint" android:text="@string/mic_mode" />
+        <Spinner android:id="@+id/spPreset" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+        <TextView style="@style/Section" android:text="@string/section_check" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnCheck" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/device_check" />
+            <Button android:id="@+id/btnUseBand" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:enabled="false" android:text="@string/use_band" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textSize="12sp" />
+
+        <TextView style="@style/Section" android:text="@string/section_data" />
+
+        <TextView
+            android:id="@+id/tvSessions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="13sp" />
+
+        <Button android:id="@+id/btnExport" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/export" />
+
+        <TextView
+            android:id="@+id/tvModel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
