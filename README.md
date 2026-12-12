@@ -40,7 +40,7 @@ Needs Android Studio (Ladybug or newer) with Android SDK 35, NDK (any recent ver
 2. Plug in a phone (Android 8.0 or newer) and press Run. Or from a terminal: `cd android && ./gradlew :app:assembleDebug`, the APK is in `app/build/outputs/apk/debug/`.
 3. Run the pure Kotlin tests (no phone needed): `./gradlew :dsp:test`.
 
-The release build is signed with the debug key so it installs directly. Change that before you publish it anywhere.
+Without signing secrets the release build is signed with the debug key so it installs directly. CI signs it with the app's upload key (see Releases below).
 
 ## Use the app
 
@@ -55,7 +55,7 @@ Tips:
 
 ## Record training data
 
-Each recording is a folder in `Android/data/com.sonarpresence.recorder/files/sessions/<date>_<label>/` with:
+Each recording is a folder in `Android/data/com.quantumbilling.sonarpresence/files/sessions/<date>_<label>/` with:
 
 | File | Content |
 |---|---|
@@ -87,7 +87,7 @@ python scripts/train.py --sessions ../data --out ../models --assets ../android/a
 To try a new model without rebuilding the app:
 
 ```
-adb push models/presence_model.spnn /sdcard/Android/data/com.sonarpresence.recorder/files/models/presence_model.spnn
+adb push models/presence_model.spnn /sdcard/Android/data/com.quantumbilling.sonarpresence/files/models/presence_model.spnn
 ```
 
 The app prefers that file over the built-in one on the next start.
@@ -126,3 +126,19 @@ Not tested yet:
 ## License
 
 MIT, see `LICENSE`.
+
+## Releases and Google Play
+
+The app is on Google Play as **Sonar Presence (Experimental)**, package `com.quantumbilling.sonarpresence`, published by Quantum Billing, LLC.
+
+`.github/workflows/android.yml` builds a signed AAB and APK on every push to `main`, runs the DSP tests and checks that the native libraries are aligned for 16 KB memory pages. To publish a new version to Google Play (production), push a tag:
+
+```
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+The tag becomes the version name and the run number the version code. A manual run of the workflow can also publish (tick `publish`) or capture store screenshots on an emulator (tick `screenshots`).
+
+Repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_TYPE` (upload key) and `GOOGLE_PLAY_JSON_KEY` (Play service account).
+
+Privacy policy: https://codejq.github.io/sonar-presence/privacy.html

@@ -21,6 +21,8 @@ import android.widget.Toast
 import com.sonarpresence.dsp.FeatureConfig
 import com.sonarpresence.dsp.PresenceDetector
 import com.sonarpresence.dsp.SignalGen
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import kotlin.concurrent.thread
 
 class MainActivity : Activity(), SonarController.Listener {
@@ -70,6 +72,14 @@ class MainActivity : Activity(), SonarController.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        // Android 15+ draws apps edge to edge: keep the controls clear of the
+        // navigation bar, the display cutout and the keyboard.
+        val content = findViewById<View>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, 0, bars.right, bars.bottom)
+            insets
+        }
         tvPresence = view<TextView>(R.id.tvPresence)
         tvProbs = view<TextView>(R.id.tvProbs)
         tvStatus = view<TextView>(R.id.tvStatus)

@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.yml text eol=lf
+gradlew text eol=lf
+*.spnn binary
+*.f32 binary
+*.wav binary
+*.keras binary
+*.tflite binary
