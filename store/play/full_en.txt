@@ -1,0 +1,28 @@
+Sonar Presence is an EXPERIMENTAL research tool that turns your phone's own speaker and microphone into an active sonar. It tries to tell whether a person is in the room, moving or sitting still. No camera, no extra hardware.
+
+⚠ PLEASE READ: EXPERIMENTAL
+The detection model included in the app was trained on simulated echoes only. In a real room it is not reliable yet: treat its result as a demonstration, not as a security or safety device. The app includes everything you need to record your own labelled sessions, so you (or researchers) can train a better model for your room.
+
+HOW IT WORKS
+• The phone plays a quiet, repeating chirp at 18 to 22 kHz
+• The microphone records the echoes from walls, furniture and people
+• Static echoes are removed, so only motion and breathing remain
+• A small neural network on the phone classifies each window as empty, still person or moving person
+
+WHAT YOU CAN DO
+• Check speaker and mic: find which high frequencies your phone can play and hear
+• Live view: a range-time map of what changes in the room, with the presence result
+• Record session: save labelled recordings (empty, still, moving) with room and position notes
+• Export all recordings as a zip to train your own model (open-source Python tools)
+
+PRIVATE BY DESIGN
+• All processing happens on your phone; the app has no internet access
+• No accounts, no ads, no tracking
+• Recordings stay on your phone unless you export them yourself
+
+TIPS
+• Put the phone on a stable surface facing the room and don't touch it while it runs
+• Some people, especially children, and many pets can hear 18 kHz: keep the amplitude low
+• Many phones roll off above 20 to 21 kHz: use the device check to pick a good band
+
+Open source (MIT): github.com/codejq/sonar-presence
