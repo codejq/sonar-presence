@@ -58,6 +58,8 @@ shot 04_check 14
 adb shell input swipe 540 600 540 2000 300
 adb shell input swipe 540 600 540 2000 300
 sleep 1
+tap_text "Stop"   # make sure nothing is still running from the screenshots
+sleep 3
 adb shell "screenrecord --time-limit 40 --bit-rate 4000000 /sdcard/fgs-demo.mp4" &
 REC=$!
 sleep 2
