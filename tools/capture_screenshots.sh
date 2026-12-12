@@ -20,7 +20,7 @@ xml = open("ui.xml", encoding="utf-8").read()
 for m in re.finditer(r'<node [^>]*>', xml):
     n = m.group(0)
     t = re.search(r' text="([^"]*)"', n)
-    if t and t.group(1) == sys.argv[1]:
+    if t and t.group(1).lower() == sys.argv[1].lower():
         x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
         print((x1 + x2) // 2, (y1 + y2) // 2); break
 PY
