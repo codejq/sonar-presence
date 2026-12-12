@@ -55,29 +55,37 @@ tap_text "Check speaker and mic"
 shot 04_check 14
 # Foreground service demo video for the Play declaration: live detection keeps the
 # microphone running with a notification while the user leaves the app.
-adb shell input swipe 540 600 540 2000 300
-adb shell input swipe 540 600 540 2000 300
+# (uiautomator cannot dump a constantly redrawing screen, so the Start/Stop
+# button is tapped by position: left button under the map, page scrolled to top.)
+running() { adb shell dumpsys activity services $PKG | grep -q SonarService; }
+live_button() { adb shell input tap 290 985; }
+adb shell am start -n $PKG/com.sonarpresence.recorder.MainActivity
+sleep 2
+adb shell input swipe 540 700 540 2100 300
+adb shell input swipe 540 700 540 2100 300
 sleep 1
-tap_text "Stop"   # make sure nothing is still running from the screenshots
-sleep 3
+if running; then live_button; sleep 3; fi
+running && echo "still running before video"
 adb shell "screenrecord --time-limit 40 --bit-rate 4000000 /sdcard/fgs-demo.mp4" &
 REC=$!
-sleep 2
-tap_text "Start live"
-sleep 7
+sleep 3
+live_button
+sleep 8
+running && echo "service running" || echo "service NOT running"
 adb shell cmd statusbar expand-notifications
-sleep 5
+sleep 6
 adb shell cmd statusbar collapse
 sleep 1
 adb shell input keyevent KEYCODE_HOME
-sleep 5
+sleep 4
 adb shell cmd statusbar expand-notifications
-sleep 5
+sleep 6
 adb shell cmd statusbar collapse
 adb shell am start -n $PKG/com.sonarpresence.recorder.MainActivity
 sleep 4
-tap_text "Stop"
+live_button
 sleep 3
+running && echo "still running after stop" || echo "stopped"
 wait $REC
 adb pull /sdcard/fgs-demo.mp4 screenshots/fgs-demo.mp4 || true
 adb logcat -d -t 300 | grep -iE "sonar|oboe|AndroidRuntime" | tail -40 > screenshots/logcat.txt || true
