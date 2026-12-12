@@ -38,5 +38,30 @@ adb shell input swipe 540 1800 540 300 400
 shot 03_settings 2
 tap_text "Check speaker and mic"
 shot 04_check 14
+# Foreground service demo video for the Play declaration: live detection keeps the
+# microphone running with a notification while the user leaves the app.
+adb shell input swipe 540 600 540 2000 300
+adb shell input swipe 540 600 540 2000 300
+sleep 1
+adb shell "screenrecord --time-limit 40 --bit-rate 4000000 /sdcard/fgs-demo.mp4" &
+REC=$!
+sleep 2
+tap_text "Start live"
+sleep 7
+adb shell cmd statusbar expand-notifications
+sleep 5
+adb shell cmd statusbar collapse
+sleep 1
+adb shell input keyevent KEYCODE_HOME
+sleep 5
+adb shell cmd statusbar expand-notifications
+sleep 5
+adb shell cmd statusbar collapse
+adb shell am start -n $PKG/com.sonarpresence.recorder.MainActivity
+sleep 4
+tap_text "Stop"
+sleep 3
+wait $REC
+adb pull /sdcard/fgs-demo.mp4 screenshots/fgs-demo.mp4 || true
 adb logcat -d -t 300 | grep -iE "sonar|oboe|AndroidRuntime" | tail -40 > screenshots/logcat.txt || true
 ls -la screenshots
