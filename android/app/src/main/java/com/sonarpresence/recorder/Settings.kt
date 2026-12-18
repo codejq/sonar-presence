@@ -57,9 +57,33 @@ data class SonarSettings(
 
 /** What the user says is in the room during a recording. */
 data class SessionLabel(
-    val label: String,          // empty | still | moving | other
-    val room: String,
-    val phonePosition: String,
-    val people: Int,
-    val notes: String,
+    val label: String,          // empty | still | moving | unlabeled
+    val room: String = "",
+    val phonePosition: String = "",
+    val people: Int = if (label == "empty") 0 else 1,
+    val notes: String = "",
+    val title: String = "",
 )
+
+/** Browser access (built-in web server) settings. */
+data class ServerSettings(val enabled: Boolean, val pin: String, val port: Int) {
+    fun save(ctx: Context) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("enabled", enabled).putString("pin", pin).putInt("port", port).apply()
+    }
+
+    companion object {
+        private const val PREFS = "server_settings"
+        const val DEFAULT_PORT = 8080
+
+        fun load(ctx: Context): ServerSettings {
+            val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            var pin = p.getString("pin", null)
+            if (pin.isNullOrEmpty()) {
+                pin = com.sonarpresence.web.PinAuth.newPin()
+                p.edit().putString("pin", pin).apply()
+            }
+            return ServerSettings(p.getBoolean("enabled", false), pin, p.getInt("port", DEFAULT_PORT))
+        }
+    }
+}

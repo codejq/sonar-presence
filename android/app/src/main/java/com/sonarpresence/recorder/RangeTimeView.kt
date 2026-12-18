@@ -56,7 +56,7 @@ class RangeTimeView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet?
             for (r in 0 until rows) System.arraycopy(pixels, r * cols + 1, pixels, r * cols, cols - 1)
             for (i in 0 until rows) {
                 val v = if (i < n) col[i] / spanDb else 0f
-                pixels[(rows - 1 - i) * cols + cols - 1] = colour(v)
+                pixels[(rows - 1 - i) * cols + cols - 1] = Palette.colour(v)
             }
         }
         postInvalidate()
@@ -77,10 +77,14 @@ class RangeTimeView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet?
         canvas.drawText(label, width - pad - textPaint.measureText(label), height - pad, textPaint)
     }
 
-    private fun colour(t0: Float): Int {
-        val t = t0.coerceIn(0f, 1f)
-        // dark blue -> teal -> green -> yellow
-        val stops = intArrayOf(0x0B0B2B, 0x1F5F8B, 0x21A38A, 0x8FD744, 0xFDE725)
+}
+
+/** Dark blue -> teal -> green -> yellow colour scale shared by the live map and saved-recording maps. */
+object Palette {
+    private val stops = intArrayOf(0x0B0B2B, 0x1F5F8B, 0x21A38A, 0x8FD744, 0xFDE725)
+
+    fun colour(t0: Float): Int {
+        val t = if (t0.isNaN()) 0f else t0.coerceIn(0f, 1f)
         val x = t * (stops.size - 1)
         val i = minOf(x.toInt(), stops.size - 2)
         val f = x - i

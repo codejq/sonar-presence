@@ -44,21 +44,25 @@ adb shell am start -W -n $PKG/com.sonarpresence.recorder.MainActivity
 sleep 3
 tap_text "Sonar Presence" >/dev/null
 shot 01_main 2
-tap_text "Start live"
+tap_text "Got it"
+tap_text "Start"
 shot 02_live 10
 tap_text "Stop"
 sleep 2
-adb shell input swipe 540 1800 540 300 400
-adb shell input swipe 540 1800 540 300 400
-shot 03_settings 2
-tap_text "Check speaker and mic"
-shot 04_check 14
+tap_text "Record"
+shot 03_record 2
+adb shell input keyevent KEYCODE_BACK
+sleep 1
+tap_text "Settings"
+shot 04_settings 2
+tap_text "Run sound check"
+shot 05_check 14
+adb shell input keyevent KEYCODE_BACK
+sleep 1
 # Foreground service demo video for the Play declaration: live detection keeps the
 # microphone running with a notification while the user leaves the app.
-# (uiautomator cannot dump a constantly redrawing screen, so the Start/Stop
-# button is tapped by position: left button under the map, page scrolled to top.)
 running() { adb shell dumpsys activity services $PKG | grep -q SonarService; }
-live_button() { adb shell input tap 290 985; }
+live_button() { if running; then tap_text "Stop"; else tap_text "Start"; fi; }
 adb shell am start -n $PKG/com.sonarpresence.recorder.MainActivity
 sleep 2
 adb shell input swipe 540 700 540 2100 300

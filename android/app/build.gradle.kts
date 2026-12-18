@@ -76,6 +76,7 @@ kotlin {
 
 dependencies {
     implementation(project(":dsp"))
+    implementation(project(":web"))
     implementation("com.google.oboe:oboe:1.9.3")   // 16 KB page size support
     implementation("androidx.core:core:1.13.1")
 }

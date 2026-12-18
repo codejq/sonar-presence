@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/Header">
+        <ImageButton android:id="@+id/btnBack" style="@style/IconButton" android:src="@drawable/ic_back" android:contentDescription="@string/back" />
+        <TextView style="@style/HeaderTitle" android:text="@string/recordings_title" />
+        <ImageButton android:id="@+id/btnShareAll" style="@style/IconButton" android:src="@drawable/ic_share" android:contentDescription="@string/share_all" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvSummary"
+        style="@style/Hint"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="4dp" />
+
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="16dp" />
+
+    <LinearLayout
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+        <TextView style="@style/CardTitle" android:gravity="center" android:text="@string/recordings_empty" />
+        <TextView style="@style/Body" android:gravity="center" android:text="@string/recordings_empty_body" />
+        <Button android:id="@+id/btnGoRecord" style="@style/PrimaryButton" android:text="@string/nav_record" />
+    </LinearLayout>
+</LinearLayout>

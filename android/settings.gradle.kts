@@ -17,4 +17,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "SonarPresence"
-include(":app", ":dsp")
+include(":app", ":dsp", ":web")

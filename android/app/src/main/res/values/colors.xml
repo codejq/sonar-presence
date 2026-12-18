@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="primary_light">#E3F2FD</color>
+    <color name="bg">#F4F6F9</color>
+    <color name="card">#FFFFFF</color>
+    <color name="line">#DDE3EA</color>
+    <color name="text">#1B1F24</color>
+    <color name="muted">#5F6B7A</color>
+    <color name="danger">#C62828</color>
+    <color name="warn_bg">#FFF8E1</color>
+    <color name="warn_text">#8D5A00</color>
+    <!-- status colours -->
+    <color name="st_idle_bg">#ECEFF1</color>
+    <color name="st_idle_fg">#455A64</color>
+    <color name="st_empty_bg">#E3F2FD</color>
+    <color name="st_empty_fg">#0D47A1</color>
+    <color name="st_still_bg">#E8F5E9</color>
+    <color name="st_still_fg">#1B5E20</color>
+    <color name="st_moving_bg">#FFF3E0</color>
+    <color name="st_moving_fg">#BF360C</color>
+    <color name="st_wait_bg">#F3E5F5</color>
+    <color name="st_wait_fg">#4A148C</color>
+    <color name="record">#D32F2F</color>
+</resources>

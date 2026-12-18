@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonar Presence</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --line:#dde3ea; --text:#1b1f24; --muted:#5f6b7a; --primary:#1565c0; --danger:#c62828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:12px; padding:14px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:20px; margin:0; flex:1; }
+  header button { background:none; border:1px solid var(--line); border-radius:20px; padding:6px 14px; cursor:pointer; font:inherit; color:var(--text); }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-top:14px; }
+  .status { border:none; text-align:center; padding:32px 18px; border-radius:24px; transition: background .3s; }
+  .status .title { font-size:34px; font-weight:700; }
+  .status .sub { margin-top:6px; font-size:16px; }
+  .bar { height:8px; background:rgba(0,0,0,.12); border-radius:4px; margin:14px auto 0; max-width:320px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:currentColor; transition: width .3s; }
+  .st-idle{background:#eceff1;color:#455a64}.st-starting,.st-countdown{background:#f3e5f5;color:#4a148c}
+  .st-empty{background:#e3f2fd;color:#0d47a1}.st-still{background:#e8f5e9;color:#1b5e20}.st-moving{background:#fff3e0;color:#bf360c}.st-no_model{background:#eceff1;color:#455a64}
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .btn { border:none; border-radius:28px; padding:14px 26px; font:inherit; font-size:17px; font-weight:600; cursor:pointer; background:var(--primary); color:#fff; }
+  .btn.red { background:#d32f2f; }
+  .btn.ghost { background:var(--card); color:var(--primary); border:1px solid #90a4ae; font-weight:500; font-size:15px; padding:10px 18px; }
+  .btn.ghost.danger { color:var(--danger); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .center { text-align:center; }
+  h2 { font-size:18px; margin:0 0 10px; }
+  label.choice { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:12px; padding:10px 14px; cursor:pointer; }
+  label.choice:has(input:checked) { border-color:var(--primary); background:#e3f2fd; }
+  select, input[type=password], input[type=text] { font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .muted { color:var(--muted); font-size:14px; }
+  .err { color:var(--danger); }
+  .warn { background:#fff8e1; color:#8d5a00; border:1px solid #ffe082; border-radius:12px; padding:10px 14px; margin-top:12px; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { padding:10px 6px; border-bottom:1px solid var(--line); text-align:start; font-size:14px; vertical-align:middle; }
+  td.actions { white-space:nowrap; text-align:end; }
+  td.actions a, td.actions button { margin-inline-start:6px; }
+  a { color:var(--primary); }
+  .tag { display:inline-block; padding:2px 10px; border-radius:10px; font-size:12px; background:#e3f2fd; color:#0d47a1; }
+  .tag.still{background:#e8f5e9;color:#1b5e20}.tag.moving{background:#fff3e0;color:#bf360c}.tag.unlabeled{background:#eceff1;color:#455a64}
+  canvas { width:100%; height:70px; display:block; margin-top:10px; }
+  #login { max-width:380px; margin:60px auto; }
+  #login input { width:100%; font-size:24px; letter-spacing:6px; text-align:center; margin:12px 0; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="title">Sonar Presence</h1>
+  <button id="langBtn" type="button">العربية</button>
+  <button id="logoutBtn" type="button" hidden data-t="logout">Log out</button>
+</header>
+
+<main>
+  <section id="login" class="card" hidden>
+    <h2 data-t="loginTitle">Enter the PIN</h2>
+    <p class="muted" data-t="loginHelp">The PIN is shown in the app under Settings, Browser access.</p>
+    <form id="loginForm">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+      <button class="btn" style="width:100%" data-t="loginBtn">Log in</button>
+    </form>
+    <p id="loginErr" class="err"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section id="status" class="card status st-idle">
+      <div class="title" id="stTitle"></div>
+      <div class="sub" id="stSub"></div>
+      <div class="bar" id="confBar" hidden><div></div></div>
+      <div class="sub" id="confText" style="font-size:13px"></div>
+    </section>
+    <div id="volWarn" class="warn" hidden></div>
+    <div id="errBox" class="warn err" hidden></div>
+
+    <section class="card center">
+      <button id="mainBtn" class="btn" style="min-width:200px;font-size:20px;padding:18px 30px"></button>
+      <div style="margin-top:12px"><label><input type="checkbox" id="saveLive"> <span data-t="saveLive">Save this session to Recordings</span></label></div>
+      <canvas id="hist" width="700" height="70"></canvas>
+      <div class="muted" data-t="histHelp">Last 2 minutes: how likely a person is in the room.</div>
+    </section>
+
+    <section class="card">
+      <h2 data-t="recTitle">Record for training</h2>
+      <div class="row" id="labels">
+        <label class="choice"><input type="radio" name="label" value="empty"> <span data-t="lEmpty">Empty room</span></label>
+        <label class="choice"><input type="radio" name="label" value="still"> <span data-t="lStill">Person still</span></label>
+        <label class="choice"><input type="radio" name="label" value="moving"> <span data-t="lMoving">Person moving</span></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <select id="duration">
+          <option value="30">30 s</option><option value="60" selected>1 min</option>
+          <option value="120">2 min</option><option value="300">5 min</option>
+        </select>
+        <button id="recBtn" class="btn red" data-t="recBtn">Start recording</button>
+      </div>
+      <p class="muted" data-t="recHelp">The app waits a few seconds before recording, so you can leave the room for an empty recording.</p>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 data-t="listTitle" style="margin:0">Recordings</h2>
+        <a id="allZip" class="btn ghost" href="/api/export.zip" data-t="allZip">Download all (zip)</a>
+      </div>
+      <p id="emptyList" class="muted" data-t="noRec" hidden>No recordings yet.</p>
+      <table id="recTable"><tbody></tbody></table>
+    </section>
+    <p class="muted center" id="model"></p>
+  </div>
+</main>
+
+<script>
+"use strict";
+const T = {
+  en: {
+    title:"Sonar Presence", logout:"Log out", loginTitle:"Enter the PIN", loginHelp:"The PIN is shown in the app under Settings, Browser access.",
+    loginBtn:"Log in", wrongPin:"Wrong PIN.", locked:"Too many wrong PINs. Try again in {0} s.", lost:"The phone is not answering. Is the app still running and on the same Wi-Fi?",
+    saveLive:"Save this session to Recordings", histHelp:"Last 2 minutes: how likely a person is in the room.",
+    recTitle:"Record for training", lEmpty:"Empty room", lStill:"Person still", lMoving:"Person moving", lUnlabeled:"Not labelled",
+    recBtn:"Start recording", recHelp:"The app waits a few seconds before recording, so you can leave the room for an empty recording.",
+    pickLabel:"Choose what will be in the room first.", listTitle:"Recordings", allZip:"Download all (zip)", noRec:"No recordings yet.",
+    start:"Start", stop:"Stop", zip:"zip", wav:"audio", del:"Delete", delQ:"Delete this recording from the phone?", now:"recording now", cut:"cut short",
+    st_idle:"Not watching", st_idle_sub:"Press Start to check the room", st_starting:"Getting ready…", st_starting_sub:"Listening to the room",
+    st_countdown:"Starting soon", st_countdown_sub:"Recording starts in {0} s", st_empty:"Room is empty", st_empty_sub:"No one detected",
+    st_still:"Someone is here", st_still_sub:"Sitting or standing still", st_moving:"Someone is moving", st_moving_sub:"Movement in the room",
+    st_no_model:"Listening only", st_no_model_sub:"Detection is off for these settings", sure:"Sure: {0}%", saving:"saving", recording:"Recording: {0}",
+    vol:"Phone volume is {0} of {1}. Turn it all the way up for the sonar to work well.", model:"Detector: {0}"
+  },
+  ar: {
+    title:"Sonar Presence", logout:"خروج", loginTitle:"أدخل الرمز", loginHelp:"الرمز ظاهر في التطبيق في الإعدادات، الوصول من المتصفح.",
+    loginBtn:"دخول", wrongPin:"الرمز غير صحيح.", locked:"محاولات خاطئة كثيرة. حاول بعد {0} ث.", lost:"الهاتف لا يستجيب. هل التطبيق يعمل وعلى نفس شبكة Wi-Fi؟",
+    saveLive:"احفظ هذه الجلسة في التسجيلات", histHelp:"آخر دقيقتين: احتمال وجود شخص في الغرفة.",
+    recTitle:"تسجيل للتدريب", lEmpty:"غرفة فارغة", lStill:"شخص ثابت", lMoving:"شخص متحرك", lUnlabeled:"بدون تصنيف",
+    recBtn:"ابدأ التسجيل", recHelp:"ينتظر التطبيق بضع ثوانٍ قبل التسجيل حتى تتمكن من الخروج من الغرفة لتسجيل غرفة فارغة.",
+    pickLabel:"اختر أولًا ماذا سيكون في الغرفة.", listTitle:"التسجيلات", allZip:"تنزيل الكل (zip)", noRec:"لا توجد تسجيلات بعد.",
+    start:"ابدأ", stop:"إيقاف", zip:"zip", wav:"صوت", del:"حذف", delQ:"حذف هذا التسجيل من الهاتف؟", now:"قيد التسجيل", cut:"انقطع",
+    st_idle:"لا توجد مراقبة", st_idle_sub:"اضغط ابدأ لفحص الغرفة", st_starting:"جارٍ التجهيز…", st_starting_sub:"يستمع إلى الغرفة",
+    st_countdown:"سيبدأ قريبًا", st_countdown_sub:"يبدأ التسجيل بعد {0} ث", st_empty:"الغرفة فارغة", st_empty_sub:"لم يُكتشف أحد",
+    st_still:"يوجد شخص هنا", st_still_sub:"جالس أو واقف بلا حركة", st_moving:"شخص يتحرك", st_moving_sub:"حركة في الغرفة",
+    st_no_model:"استماع فقط", st_no_model_sub:"الكشف متوقف مع هذه الإعدادات", sure:"الثقة: {0}%", saving:"يُحفظ", recording:"جارٍ التسجيل: {0}",
+    vol:"صوت الهاتف {0} من {1}. ارفعه إلى الحد الأقصى ليعمل السونار جيدًا.", model:"الكاشف: {0}"
+  }
+};
+let lang = localStorage.getItem("lang") || ((navigator.language || "en").startsWith("ar") ? "ar" : "en");
+let langChecked = false;
+const t = (k, ...a) => (T[lang][k] || T.en[k] || k).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const $ = id => document.getElementById(id);
+const hist = [];
+let status = null, lastRecList = 0, failures = 0;
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  $("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+  if (status) render(status);
+  loadRecordings();
+}
+$("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("lang", lang); applyLang(); };
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {
+    method: "POST", headers: { "X-Sonar": "1", "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(body).toString()
+  };
+  const r = await fetch(path, Object.assign({ credentials: "same-origin" }, opt));
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (r.status === 401 && path !== "/api/login") { showLogin(); throw new Error("login"); }
+  return { ok: r.ok, status: r.status, data };
+}
+
+function showLogin() { $("app").hidden = true; $("logoutBtn").hidden = true; $("login").hidden = false; $("pin").focus(); }
+function showApp() { $("login").hidden = true; $("app").hidden = false; $("logoutBtn").hidden = false; }
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  const r = await api("/api/login", { pin: $("pin").value });
+  if (r.ok) { $("pin").value = ""; showApp(); poll(); loadRecordings(); }
+  else if (r.status === 429) $("loginErr").textContent = t("locked", r.data.retryAfter || 60);
+  else $("loginErr").textContent = t("wrongPin");
+};
+$("logoutBtn").onclick = async () => { await api("/api/logout", {}); showLogin(); };
+
+function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+function render(s) {
+  const st = s.state || "idle";
+  const box = $("status");
+  box.className = "card status st-" + st;
+  $("stTitle").textContent = t("st_" + st);
+  let sub = st === "countdown" ? t("st_countdown_sub", s.countdown) : t("st_" + st + "_sub");
+  if (s.elapsed != null && st !== "countdown") {
+    if (s.duration) sub += " · " + fmt(s.elapsed) + " / " + fmt(s.duration);
+    else sub += " · " + fmt(s.elapsed);
+    if (s.saving) sub += " · " + t("saving");
+  }
+  if (st === "no_model" && s.note) sub = s.note;
+  if (s.mode === "recording" && s.label && s.label !== "unlabeled") sub = t("recording", labelName(s.label)) + " · " + sub;
+  $("stSub").textContent = sub;
+  const busy = s.mode === "live" || s.mode === "recording" || s.mode === "countdown";
+  if (s.confidence != null && busy && st !== "countdown") {
+    const pct = Math.round(s.confidence * 100);
+    $("confBar").hidden = false; $("confBar").firstElementChild.style.width = pct + "%";
+    $("confText").textContent = t("sure", pct);
+  } else { $("confBar").hidden = true; $("confText").textContent = ""; }
+  const btn = $("mainBtn");
+  btn.textContent = busy ? t("stop") : t("start");
+  btn.className = busy ? "btn red" : "btn";
+  btn.disabled = s.mode === "device_check";
+  $("saveLive").disabled = busy;
+  $("recBtn").disabled = busy || s.mode === "device_check";
+  $("volWarn").hidden = !(s.volume < s.volumeMax);
+  $("volWarn").textContent = t("vol", s.volume, s.volumeMax);
+  $("errBox").hidden = !(s.error && !busy);
+  $("errBox").textContent = s.error || "";
+  $("model").textContent = s.model ? t("model", s.model) : "";
+  if (!langChecked) {
+    langChecked = true;
+    // first visit: use the language chosen in the app
+    if (s.lang && !localStorage.getItem("lang") && s.lang !== lang) { lang = s.lang; applyLang(); }
+  }
+}
+
+function drawHistory() {
+  const c = $("hist"), g = c.getContext("2d"), w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = "#dde3ea"; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  if (hist.length < 2) return;
+  const n = 200, step = w / (n - 1), start = Math.max(0, hist.length - n);
+  g.strokeStyle = "#1565c0"; g.lineWidth = 2; g.beginPath();
+  for (let i = start; i < hist.length; i++) {
+    const x = (i - start) * step, v = hist[i];
+    const y = v == null ? h - 2 : h - 2 - v * (h - 4);
+    if (i === start) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+}
+
+async function poll() {
+  if ($("app").hidden) return;
+  try {
+    const r = await api("/api/status");
+    if (r.ok) {
+      failures = 0;
+      status = r.data;
+      render(status);
+      const busy = status.mode === "live" || status.mode === "recording";
+      hist.push(busy ? status.presence : null);
+      if (hist.length > 400) hist.splice(0, hist.length - 400);
+      drawHistory();
+      if (status.recordings !== lastRecList) { lastRecList = status.recordings; loadRecordings(); }
+    }
+  } catch (e) {
+    if (e.message === "login") return;
+    if (++failures >= 3) { $("errBox").hidden = false; $("errBox").textContent = t("lost"); }
+  }
+  setTimeout(poll, document.hidden ? 3000 : 600);
+}
+
+$("mainBtn").onclick = async () => {
+  const busy = status && (status.mode === "live" || status.mode === "recording" || status.mode === "countdown");
+  const r = busy ? await api("/api/stop", {}) : await api("/api/start", { mode: "live", save: $("saveLive").checked ? "1" : "0" });
+  if (!r.ok && r.data.error) alert(r.data.error);
+};
+$("recBtn").onclick = async () => {
+  const sel = document.querySelector("input[name=label]:checked");
+  if (!sel) { alert(t("pickLabel")); return; }
+  const r = await api("/api/start", { mode: "record", label: sel.value, duration: $("duration").value });
+  if (!r.ok && r.data.error) alert(r.data.error);
+};
+
+function labelName(l) { return t({ empty: "lEmpty", still: "lStill", moving: "lMoving" }[l] || "lUnlabeled"); }
+
+async function loadRecordings() {
+  if ($("app").hidden) return;
+  let r;
+  try { r = await api("/api/recordings"); } catch (e) { return; }
+  if (!r.ok) return;
+  const list = r.data.recordings || [];
+  const body = $("recTable").tBodies[0];
+  body.replaceChildren();
+  $("emptyList").hidden = list.length > 0;
+  $("allZip").hidden = list.length === 0;
+  for (const rec of list) {
+    const tr = document.createElement("tr");
+    const name = document.createElement("td");
+    const title = document.createElement("div");
+    title.textContent = rec.title || labelName(rec.label);
+    title.style.fontWeight = "600";
+    const meta = document.createElement("div");
+    meta.className = "muted";
+    const when = new Date(rec.start).toLocaleString(lang === "ar" ? "ar" : undefined, { dateStyle: "medium", timeStyle: "short" });
+    meta.textContent = when + " · " + fmt(rec.duration) + (rec.active ? " · " + t("now") : (rec.complete ? "" : " · " + t("cut")));
+    name.append(title, meta);
+    const tag = document.createElement("td");
+    const span = document.createElement("span");
+    span.className = "tag " + rec.label; span.textContent = labelName(rec.label);
+    tag.append(span);
+    const act = document.createElement("td");
+    act.className = "actions";
+    if (!rec.active) {
+      const z = document.createElement("a");
+      z.href = "/api/recordings/" + encodeURIComponent(rec.id) + ".zip"; z.textContent = t("zip");
+      act.append(z);
+      if (rec.hasAudio) {
+        const w = document.createElement("a");
+        w.href = "/api/recordings/" + encodeURIComponent(rec.id) + "/rx.wav"; w.textContent = t("wav");
+        act.append(w);
+      }
+      const d = document.createElement("button");
+      d.className = "btn ghost danger"; d.style.padding = "4px 12px"; d.textContent = t("del");
+      d.onclick = async () => {
+        if (!confirm(t("delQ"))) return;
+        const res = await api("/api/recordings/" + encodeURIComponent(rec.id) + "/delete", {});
+        if (!res.ok && res.data.error) alert(res.data.error);
+        loadRecordings();
+      };
+      act.append(d);
+    }
+    tr.append(name, tag, act);
+    body.append(tr);
+  }
+}
+
+(async () => {
+  applyLang();
+  try {
+    const r = await api("/api/session");
+    if (r.data.loggedIn) { showApp(); poll(); loadRecordings(); } else showLogin();
+  } catch (e) { showLogin(); }
+})();
+</script>
+</body>
+</html>

@@ -1,34 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sonar Presence</string>
-    <string name="idle">Not running</string>
-    <string name="person">Person in the room</string>
-    <string name="no_person">No one detected</string>
-    <string name="warming_up">Listening…</string>
-    <string name="start_live">Start live</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="share">Share</string>
+    <string name="start">Start</string>
     <string name="stop">Stop</string>
-    <string name="record">Record session</string>
-    <string name="section_label">Recording label</string>
-    <string name="label_empty">Empty</string>
-    <string name="label_still">Still person</string>
-    <string name="label_moving">Moving</string>
-    <string name="label_other">Other</string>
-    <string name="hint_room">Room name</string>
-    <string name="hint_position">Phone position (for example: desk, face up, 1 m high)</string>
-    <string name="hint_people">People in the room</string>
+
+    <!-- Home -->
+    <string name="guide_title">Before you start</string>
+    <string name="guide_body">• Put the phone on a table, screen up, facing the room.\n• Turn the media volume all the way up.\n• Keep the room quiet and don\'t touch the phone while it listens.\n• The phone plays a very high tone. Most adults can\'t hear it, but some children and pets can.</string>
+    <string name="guide_ok">Got it</string>
+    <string name="volume_low">Volume is %1$d of %2$d. The sonar needs full volume to see the room.</string>
+    <string name="volume_fix">Turn up</string>
+    <string name="st_idle">Not watching</string>
+    <string name="st_idle_sub">Press Start to check the room</string>
+    <string name="st_starting">Getting ready…</string>
+    <string name="st_starting_sub">Listening to the room</string>
+    <string name="st_countdown">Starting soon</string>
+    <string name="st_countdown_sub">Get ready</string>
+    <string name="st_countdown_sub_n">Recording starts in %1$d s</string>
+    <string name="st_empty">Room is empty</string>
+    <string name="st_empty_sub">No one detected</string>
+    <string name="st_still">Someone is here</string>
+    <string name="st_still_sub">Sitting or standing still</string>
+    <string name="st_moving">Someone is moving</string>
+    <string name="st_moving_sub">Movement in the room</string>
+    <string name="st_no_model">Listening only</string>
+    <string name="st_no_model_sub">Detection is off for these settings</string>
+    <string name="st_sub_time">%1$s · %2$s</string>
+    <string name="st_sub_saving">%1$s · saving · %2$s</string>
+    <string name="confidence">Sure: %1$d%%</string>
+    <string name="save_session">Save this session to Recordings</string>
+    <string name="radar_show">Show echo view</string>
+    <string name="radar_hide">Hide echo view</string>
+    <string name="radar_hint">Bright spots are movement. Bottom is close to the phone, top is far away. Time runs to the right.</string>
+    <string name="server_banner">Browser access is on: %1$s · PIN %2$s</string>
+    <string name="server_banner_no_net">Browser access is on, but the phone has no Wi-Fi network.</string>
+    <string name="nav_record">Record</string>
+    <string name="nav_recordings">Recordings</string>
+    <string name="nav_recordings_n">Recordings (%1$d)</string>
+    <string name="nav_settings">Settings</string>
+    <string name="perm_title">Microphone needed</string>
+    <string name="perm_body">The app listens to the echoes of its own sound to see the room. Allow the microphone in Settings > Apps > Sonar Presence > Permissions.</string>
+    <string name="err_busy">Stop the current session first.</string>
+    <string name="err_start">Could not start the sonar.</string>
+    <string name="err_change">Could not change this recording. Is it still being recorded?</string>
+
+    <!-- Record -->
+    <string name="record_title">Record for training</string>
+    <string name="record_intro">Recordings teach the app what your room looks like. About 10 recordings of each kind make a big difference.</string>
+    <string name="record_counts">You have: %1$d empty · %2$d still · %3$d moving</string>
+    <string name="record_q_what">What will be in the room?</string>
+    <string name="choice_empty">Empty room\nNo one inside. You get time to leave.</string>
+    <string name="choice_still">Someone sitting still\nSit or lie down and breathe normally.</string>
+    <string name="choice_moving">Someone moving\nWalk around, stand up, wave your arms.</string>
+    <string name="record_q_long">How long?</string>
+    <string name="dur_30s">30 s</string>
+    <string name="dur_1m">1 min</string>
+    <string name="dur_2m">2 min</string>
+    <string name="dur_5m">5 min</string>
+    <string name="record_countdown">Give me %1$d seconds to get ready</string>
+    <string name="record_more">More details (optional)</string>
+    <string name="hint_title">Name (for example: evening, sofa)</string>
+    <string name="hint_room">Room</string>
+    <string name="hint_position">Phone position (for example: desk, face up)</string>
     <string name="hint_notes">Notes</string>
-    <string name="hint_countdown">Countdown (s)</string>
-    <string name="hint_duration">Duration (s)</string>
-    <string name="section_signal">Signal</string>
-    <string name="hint_f0">Start Hz</string>
-    <string name="hint_f1">End Hz</string>
+    <string name="record_start">Start recording</string>
+    <string name="record_pick_label">Choose what will be in the room first.</string>
+    <string name="record_get_ready">Get ready: %1$s</string>
+    <string name="record_leave">Leave the room now and close the door.</string>
+    <string name="record_take_place">Take your place in the room.</string>
+    <string name="record_now">Recording: %1$s</string>
+    <string name="record_keep_still">Don\'t touch the phone. It saves on its own when the time is up.</string>
+    <string name="stop_recording">Stop and save</string>
+    <string name="record_saved_title">Saved</string>
+    <string name="record_saved">%1$s, %2$s. Find it under Recordings.</string>
+    <string name="record_saved_short">The recording is under Recordings.</string>
+    <string name="record_failed">The recording did not work: %1$s</string>
+    <string name="record_another">Record another</string>
+    <string name="record_see_all">See recordings</string>
+
+    <!-- Recordings -->
+    <string name="recordings_title">Recordings</string>
+    <string name="recordings_summary">%1$d recordings · %2$d empty · %3$d still · %4$d moving · %5$s</string>
+    <string name="recordings_empty">No recordings yet</string>
+    <string name="recordings_empty_body">Record the empty room and yourself sitting and moving. You can also tick \"Save this session\" on the main screen.</string>
+    <string name="share_all">Share all recordings</string>
+    <string name="zipping">Preparing the file…</string>
+    <string name="zip_failed">Could not prepare the file. %1$s</string>
+    <string name="rec_in_progress">recording now</string>
+    <string name="rec_incomplete">cut short</string>
+    <string name="rec_incomplete_long">This recording was cut short (the app was closed while it ran). It can still be used.</string>
+    <string name="rec_gone">This recording no longer exists.</string>
+    <string name="label_empty">Empty room</string>
+    <string name="label_still">Person still</string>
+    <string name="label_moving">Person moving</string>
+    <string name="label_unlabeled">Not labelled</string>
+
+    <!-- Recording detail -->
+    <string name="info_label">Type: %1$s</string>
+    <string name="info_when">When: %1$s</string>
+    <string name="info_length">Length: %1$s</string>
+    <string name="info_size">Size: %1$s</string>
+    <string name="info_room">Room: %1$s</string>
+    <string name="info_notes">Notes: %1$s</string>
+    <string name="info_device">Phone: %1$s</string>
+    <string name="detected_share">The app saw a person %1$d%% of the time.</string>
+    <string name="detected_none">No detection results saved with this recording.</string>
+    <string name="rename">Rename</string>
+    <string name="change_label">Change type</string>
+    <string name="echo_map">Echo picture</string>
+    <string name="echo_map_hint">Movement over time. Bottom is close to the phone, top is far.</string>
+    <string name="strip_legend">Strip: blue = no one, green = person still, orange = person moving.</string>
+    <string name="map_failed">Could not draw the picture: %1$s</string>
+    <string name="play">Play</string>
+    <string name="stop_playing">Stop playing</string>
+    <string name="play_hint">You will hear the room. The sonar tone itself is too high for most people to hear.</string>
+    <string name="share_zip">Share recording (zip, for training)</string>
+    <string name="share_wav">Share audio only (WAV)</string>
+    <string name="delete">Delete</string>
+    <string name="delete_q">Delete recording?</string>
+    <string name="delete_body">\"%1$s\" will be removed from the phone. This cannot be undone.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="server_title">Browser access</string>
+    <string name="server_body">See the result, start and stop, and download recordings from a computer or another phone on the same Wi-Fi. A PIN keeps others out.</string>
+    <string name="server_on">Open this address in a browser:\n%1$s\nPIN: %2$s</string>
+    <string name="server_on_no_net">On, but the phone is not on a Wi-Fi network. PIN: %1$s</string>
+    <string name="server_off">Off. PIN for when you turn it on: %1$s</string>
+    <string name="server_starting">Starting…</string>
+    <string name="server_err_port">Port %1$d is in use. Choose another port.</string>
+    <string name="server_new_pin">New PIN</string>
+    <string name="server_pin_changed">New PIN set. Browsers have to log in again.</string>
+    <string name="server_port">Port %1$d</string>
+    <string name="server_port_title">Port</string>
+    <string name="server_port_body">A number from 1024 to 65535. 8080 works for most people.</string>
+    <string name="server_port_bad">Use a number from 1024 to 65535.</string>
+    <string name="check_title">Sound check</string>
+    <string name="check_body">Plays short high tones to find which ones your phone\'s speaker and microphone handle well. Takes about 10 seconds. Keep the room quiet.</string>
+    <string name="check_run">Run sound check</string>
+    <string name="check_running">Playing test tones. Keep the room quiet…</string>
+    <string name="check_failed">The check did not work: %1$s</string>
+    <string name="check_good">Good. Your phone works well from %1$.1f to %2$.1f kHz.</string>
+    <string name="check_weak">Weak. Your phone only reaches about %1$.1f kHz clearly. Turn the volume up, remove the case and try again.</string>
+    <string name="check_bad">Your phone did not hear the high tones. Turn the volume up, remove the case and try again.</string>
+    <string name="check_use">Use the best range for my phone</string>
+    <string name="check_used">Range set. The built-in detector was trained on 18 to 22 kHz, so record and retrain if you change it.</string>
+    <string name="loud_title">Loudness</string>
+    <string name="loud_body">Louder reaches further. If a child or pet reacts to the sound, turn it down.</string>
+    <string name="loud_quiet">Quiet</string>
+    <string name="loud_normal">Normal</string>
+    <string name="loud_loud">Loud</string>
+    <string name="loud_value">%1$s (%2$d%%)</string>
+    <string name="lang_title">Language</string>
+    <string name="lang_system">Phone</string>
+    <string name="rec_defaults_title">Recording</string>
+    <string name="hint_countdown">Seconds to get ready before a recording</string>
+    <string name="storage_where">Recordings are stored inside the app. Share them as a zip to train your own detector (see the project README).</string>
+    <string name="adv_show">Advanced signal settings</string>
+    <string name="adv_hide">Hide advanced settings</string>
+    <string name="adv_body">Change these only if you know why. The built-in detector expects the defaults.</string>
+    <string name="hint_f0">Start (Hz)</string>
+    <string name="hint_f1">End (Hz)</string>
     <string name="hint_chirp">Chirp length (ms)</string>
-    <string name="hint_amplitude">Amplitude (0 to 1)</string>
-    <string name="period">Chirp period (sets maximum range)</string>
+    <string name="period">Chirp period (sets the maximum range)</string>
+    <string name="period_item">%1$d samples (up to %2$.1f m)</string>
     <string name="mic_mode">Microphone mode</string>
-    <string name="section_check">Device check</string>
-    <string name="device_check">Check speaker and mic</string>
-    <string name="use_band">Use suggested band</string>
-    <string name="section_data">Recordings</string>
-    <string name="export">Export all recordings (zip)</string>
+    <string-array name="mic_modes">
+        <item>Unprocessed (recommended)</item>
+        <item>Voice recognition</item>
+        <item>Camcorder</item>
+        <item>Generic</item>
+    </string-array>
+    <string name="adv_reset">Reset to defaults</string>
+    <string name="adv_reset_done">Settings reset.</string>
+    <string name="adv_bad_number">Advanced settings not saved: the fields must be numbers.</string>
+    <string name="about_title">About</string>
+    <string name="about_body">Version %1$s\nDetector: %2$s\nThe built-in detector was trained on simulated echoes. Record your room and retrain it for reliable results.</string>
+
+    <!-- Notification -->
+    <string name="n_idle">Ready</string>
+    <string name="n_live">Watching the room</string>
+    <string name="n_recording">Recording: %1$s</string>
+    <string name="n_countdown">Recording starts in %1$d s</string>
+    <string name="n_server">Browser access: %1$s</string>
+    <string name="n_server_no_net">Browser access on (no Wi-Fi)</string>
+    <string name="n_server_off">Turn off browser access</string>
 </resources>

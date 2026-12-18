@@ -84,6 +84,7 @@ class SessionWriter private constructor(val dir: File, private val meta: JSONObj
                 put("phone_position", label.phonePosition)
                 put("people_count", label.people)
                 put("notes", label.notes)
+                put("title", label.title)
                 put("start_wall_time", iso)
                 put("start_wall_ms", now.time)
                 put("countdown_s", settings.countdownS)

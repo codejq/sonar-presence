@@ -63,6 +63,15 @@ object SonarController {
     @Volatile var listener: Listener? = null
     @Volatile var classNames: List<String> = listOf("empty", "still", "moving")
         private set
+    /** The run that is counting down or running, for the screens and the web page. */
+    @Volatile var request: RunRequest? = null
+        private set
+    /** True while a run has no usable model (the reason is in [detectionNote]). */
+    @Volatile var detectionOff = false
+        private set
+    /** Folder of the recording being written, so it cannot be deleted mid-run. */
+    val activeSessionDir: File? get() = session?.dir
+
     /** Set by the service so an engine failure also ends the foreground service. */
     @Volatile var onRunEnded: (() -> Unit)? = null
 
@@ -71,14 +80,20 @@ object SonarController {
     @Volatile private var draining = false
     private var session: SessionWriter? = null
 
-    fun setCountdown(seconds: Int) {
+    fun setCountdown(req: RunRequest, seconds: Int) {
+        request = req
         mode = Mode.COUNTDOWN
         countdownLeft = seconds
     }
 
     fun cancelCountdown() {
-        if (mode == Mode.COUNTDOWN) mode = Mode.IDLE
+        if (mode == Mode.COUNTDOWN) {
+            mode = Mode.IDLE
+            request = null
+        }
     }
+
+    val isBusy get() = mode == Mode.LIVE || mode == Mode.RECORDING || mode == Mode.COUNTDOWN
 
     fun mediaVolume(ctx: Context): Pair<Int, Int> {
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -102,6 +117,7 @@ object SonarController {
     }
 
     private fun buildDetector(ctx: Context, fs: Int, s: SonarSettings): PresenceDetector? {
+        detectionOff = true
         val m = loadModel(ctx) ?: run { detectionNote = "Detection off: no model."; return null }
         val needFs = m.meta["sample_rate"]?.toDoubleOrNull()?.toInt()
         val needP = m.meta["period_samples"]?.toDoubleOrNull()?.toInt()
@@ -124,6 +140,7 @@ object SonarController {
             "Model was trained on ${mf0.toInt()} to ${mf1.toInt()} Hz; your band differs, so accuracy may drop."
         else null
         classNames = m.classes
+        detectionOff = false
         return PresenceDetector(m)
     }
 
@@ -132,6 +149,7 @@ object SonarController {
         if (mode == Mode.LIVE || mode == Mode.RECORDING || mode == Mode.DEVICE_CHECK) return false
         lastError = null
         lastDetection = null
+        request = req
         val app = ctx.applicationContext
         val s = req.settings
         val fs = NativeEngine.nativeOpen(0, s.inputPreset)
@@ -198,6 +216,7 @@ object SonarController {
     fun stop(stoppedBy: String = "user", error: String? = null) {
         if (mode == Mode.COUNTDOWN) {
             mode = Mode.IDLE
+            request = null
             onRunEnded?.invoke()
             return
         }
@@ -215,12 +234,14 @@ object SonarController {
         }
         session = null
         if (error != null) lastError = error
+        request = null
         mode = Mode.IDLE
         onRunEnded?.invoke()
     }
 
     private fun fail(msg: String): Boolean {
         lastError = msg
+        request = null
         mode = Mode.IDLE
         return false
     }
