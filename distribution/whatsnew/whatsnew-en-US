@@ -1,0 +1,5 @@
+What's new in 0.2.0:
+- Simpler home screen: one Start button and a clear answer (empty, still, moving).
+- Guided recording, and a Recordings list to play, rename, relabel, share or delete.
+- Optional Browser access: watch and control the app from a computer on the same Wi-Fi, protected by a PIN. Off by default; uses the internet permission only for this local connection.
+- Arabic language.

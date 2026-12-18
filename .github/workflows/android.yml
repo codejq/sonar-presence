@@ -104,6 +104,7 @@ jobs:
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
           track: production
           status: completed
+          whatsNewDirectory: distribution/whatsnew
 
       - run: rm -f "$RUNNER_TEMP/upload.keystore"
         if: always()
