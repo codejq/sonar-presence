@@ -14,11 +14,11 @@ class AppWebBackend(private val ctx: Context, private val service: SonarService)
 
     override fun status(): Map<String, Any?> {
         val c = SonarController
-        val d = c.lastDetection
+        val busy = c.mode == SonarController.Mode.LIVE || c.mode == SonarController.Mode.RECORDING
+        val d = if (busy) c.lastDetection else null
         val state = RoomState.now()
         val (vol, max) = c.mediaVolume(ctx)
         val req = c.request
-        val busy = c.mode == SonarController.Mode.LIVE || c.mode == SonarController.Mode.RECORDING
         return linkedMapOf(
             "mode" to c.mode.name.lowercase(),
             "state" to state.key,

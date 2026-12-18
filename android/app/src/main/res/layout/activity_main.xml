@@ -50,7 +50,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_status"
                 android:gravity="center"
-                android:minHeight="180dp"
+                android:minHeight="150dp"
                 android:orientation="vertical"
                 android:padding="20dp">
 
@@ -100,10 +100,10 @@
             <!-- One button -->
             <Button
                 android:id="@+id/btnStart"
-                android:layout_width="150dp"
-                android:layout_height="150dp"
+                android:layout_width="136dp"
+                android:layout_height="136dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:background="@drawable/bg_round_start"
                 android:elevation="4dp"
                 android:text="@string/start"
