@@ -146,27 +146,27 @@ class RecordActivity : BaseActivity() {
             val req = c.request!!
             val labelName = RecordingStore.labelName(this, req.label?.label ?: "unlabeled")
             if (c.mode == SonarController.Mode.COUNTDOWN) {
-                tvProgressTitle.text = getString(R.string.record_get_ready, labelName)
-                tvBig.text = c.countdownLeft.toString()
+                tvProgressTitle.setTextIfChanged(getString(R.string.record_get_ready, labelName))
+                tvBig.setTextIfChanged(c.countdownLeft.toString())
                 pbRecord.progress = 0
-                tvProgressHint.text = getString(if (req.label?.label == "empty") R.string.record_leave else R.string.record_take_place)
+                tvProgressHint.setTextIfChanged(getString(if (req.label?.label == "empty") R.string.record_leave else R.string.record_take_place))
             } else {
                 val elapsed = (SystemClock.elapsedRealtime() - c.runStartMs) / 1000.0
                 val total = req.settings.durationS
-                tvProgressTitle.text = getString(R.string.record_now, labelName)
-                tvBig.text = if (total > 0) RecordingStore.formatDuration(total - elapsed) else RecordingStore.formatDuration(elapsed)
+                tvProgressTitle.setTextIfChanged(getString(R.string.record_now, labelName))
+                tvBig.setTextIfChanged(if (total > 0) RecordingStore.formatDuration(total - elapsed) else RecordingStore.formatDuration(elapsed))
                 pbRecord.progress = if (total > 0) (elapsed / total * 1000).toInt().coerceIn(0, 1000) else 0
-                tvProgressHint.text = getString(R.string.record_keep_still)
+                tvProgressHint.setTextIfChanged(getString(R.string.record_keep_still))
             }
         } else if (started && groupDone.visibility == View.VISIBLE) {
             val err = c.lastError
             val last = c.lastSessionDir?.let { RecordingStore.get(this, it.name) }
-            tvDone.text = when {
+            tvDone.setTextIfChanged(when {
                 err != null -> getString(R.string.record_failed, err)
                 last != null -> getString(R.string.record_saved, RecordingStore.displayTitle(this, last),
                     RecordingStore.formatDuration(last.durationS))
                 else -> getString(R.string.record_saved_short)
-            }
+            })
         }
     }
 

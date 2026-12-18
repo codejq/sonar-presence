@@ -75,3 +75,8 @@ abstract class BaseActivity : Activity() {
         }
     }
 }
+
+/** Sets the text only when it differs, so a screen that refreshes often stays idle (and cheap) when nothing changes. */
+fun android.widget.TextView.setTextIfChanged(s: CharSequence) {
+    if (text?.toString() != s.toString()) text = s
+}

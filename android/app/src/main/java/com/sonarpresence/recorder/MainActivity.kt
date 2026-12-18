@@ -169,7 +169,7 @@ class MainActivity : BaseActivity(), SonarController.Listener {
 
         // second line: what is going on, in words
         val elapsed = (SystemClock.elapsedRealtime() - c.runStartMs) / 1000
-        tvStatusSub.text = when (state) {
+        tvStatusSub.setTextIfChanged(when (state) {
             RoomState.COUNTDOWN -> getString(R.string.st_countdown_sub_n, c.countdownLeft)
             RoomState.EMPTY, RoomState.STILL, RoomState.MOVING, RoomState.STARTING -> {
                 val base = getString(state.sub)
@@ -179,13 +179,13 @@ class MainActivity : BaseActivity(), SonarController.Listener {
             }
             RoomState.NO_MODEL -> c.detectionNote ?: getString(state.sub)
             else -> getString(state.sub)
-        }
+        })
 
         val d = c.lastDetection
         if (d != null && c.isBusy && state != RoomState.COUNTDOWN) {
             val pct = (RoomState.confidence(d) * 100).toInt()
             rowConfidence.visibility = View.VISIBLE
-            tvConfidence.text = getString(R.string.confidence, pct)
+            tvConfidence.setTextIfChanged(getString(R.string.confidence, pct))
             pbConfidence.progress = pct
         } else {
             rowConfidence.visibility = View.GONE
@@ -202,12 +202,12 @@ class MainActivity : BaseActivity(), SonarController.Listener {
 
         val err = c.lastError
         tvError.visibility = if (err != null && !busy) View.VISIBLE else View.GONE
-        tvError.text = err ?: ""
+        tvError.setTextIfChanged(err ?: "")
 
         val (vol, max) = c.mediaVolume(this)
         if (vol < max) {
             cardVolume.visibility = View.VISIBLE
-            tvVolume.text = getString(R.string.volume_low, vol, max)
+            tvVolume.setTextIfChanged(getString(R.string.volume_low, vol, max))
         } else {
             cardVolume.visibility = View.GONE
         }
@@ -215,16 +215,16 @@ class MainActivity : BaseActivity(), SonarController.Listener {
         if (SonarService.serverRunning) {
             cardServer.visibility = View.VISIBLE
             val url = NetUtil.urls(SonarService.serverPort).firstOrNull()
-            tvServer.text = if (url != null) getString(R.string.server_banner, url, ServerSettings.load(this).pin)
-                else getString(R.string.server_banner_no_net)
+            tvServer.setTextIfChanged(if (url != null) getString(R.string.server_banner, url, ServerSettings.load(this).pin)
+                else getString(R.string.server_banner_no_net))
         } else {
             cardServer.visibility = View.GONE
         }
 
-        navRecordings.text = getString(R.string.nav_recordings_n, RecordingStore.count(this))
+        navRecordings.setTextIfChanged(getString(R.string.nav_recordings_n, RecordingStore.count(this)))
 
         if (cardRadar.visibility == View.VISIBLE) {
-            tvTech.text = buildString {
+            tvTech.setTextIfChanged(buildString {
                 if (busy) append("${c.sampleRate} Hz · frame ${c.frames} · ")
                 append(if (c.lag >= 0) "direct path locked" else "direct path: waiting")
                 d?.let { r ->
@@ -232,7 +232,7 @@ class MainActivity : BaseActivity(), SonarController.Listener {
                     append(c.classNames.indices.joinToString("  ") { "%s %.2f".format(c.classNames[it], r.smoothed[it]) })
                 }
                 append("\n").append(c.modelInfo)
-            }
+            })
         }
     }
 }

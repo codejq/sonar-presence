@@ -10,19 +10,22 @@ HOW IT WORKS
 • A small neural network on the phone classifies each window as empty, still person or moving person
 
 WHAT YOU CAN DO
-• Check speaker and mic: find which high frequencies your phone can play and hear
-• Live view: a range-time map of what changes in the room, with the presence result
-• Record session: save labelled recordings (empty, still, moving) with room and position notes
-• Export all recordings as a zip to train your own model (open-source Python tools)
+• One button: press Start and the screen says "Room is empty", "Someone is here" or "Someone is moving"
+• Record: guided recordings of an empty room, a person sitting still and a person moving
+• Recordings: list, play, see an echo picture, rename, relabel, share as zip or delete
+• Browser access (optional): watch the result, start and stop, and download recordings from a computer on the same Wi-Fi, protected by a PIN
+• Sound check: find which high frequencies your phone can play and hear
+• English and Arabic
 
 PRIVATE BY DESIGN
-• All processing happens on your phone; the app has no internet access
+• All processing happens on your phone; nothing is sent to any internet server
+• Browser access is off by default and only works on your own local network, with a PIN
 • No accounts, no ads, no tracking
 • Recordings stay on your phone unless you export them yourself
 
 TIPS
 • Put the phone on a stable surface facing the room and don't touch it while it runs
-• Some people, especially children, and many pets can hear 18 kHz: keep the amplitude low
-• Many phones roll off above 20 to 21 kHz: use the device check to pick a good band
+• Some people, especially children, and many pets can hear 18 kHz: keep the loudness low
+• Many phones roll off above 20 to 21 kHz: use the sound check to pick a good band
 
 Open source (MIT): github.com/codejq/sonar-presence

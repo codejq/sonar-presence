@@ -38,20 +38,50 @@ Needs Android Studio (Ladybug or newer) with Android SDK 35, NDK (any recent ver
 
 1. Open the `android` folder in Android Studio and let Gradle sync. Oboe 1.9.0 comes from Maven Central as a prefab package, so nothing else to download.
 2. Plug in a phone (Android 8.0 or newer) and press Run. Or from a terminal: `cd android && ./gradlew :app:assembleDebug`, the APK is in `app/build/outputs/apk/debug/`.
-3. Run the pure Kotlin tests (no phone needed): `./gradlew :dsp:test`.
+3. Run the pure Kotlin tests (no phone needed): `./gradlew :dsp:test :web:test`.
+
+No Android Studio? Every push to `main` builds the app in GitHub Actions: open the repository's **Actions** tab, pick the latest green **Android** run and download the `android-<number>` artifact. It holds `app-debug.apk` (install this one), `app-release.apk` and the AAB.
 
 Without signing secrets the release build is signed with the debug key so it installs directly. CI signs it with the app's upload key (see Releases below).
 
 ## Use the app
 
-1. **Check speaker and mic** first. The app plays tones from 16 to 23 kHz and measures which ones the microphone hears clearly. Press **Use suggested band** to adopt the best band. Many phones roll off above 20 to 21 kHz.
-2. **Start live** shows the range-time map and the person / no person result.
-3. **Record session** saves a labelled recording for training (after a countdown so you can leave the room).
+The app has one main screen and three small ones (English and Arabic).
+
+1. **Home.** Press **Start**. The big card says *Room is empty*, *Someone is here* (still) or *Someone is moving*, with how sure the model is. Press **Stop** to end. Tick **Save this session to Recordings** to keep what it heard. *Show echo view* opens the live range-time map for the curious.
+2. **Record** (for training). Pick what will be in the room (empty, someone still, someone moving), pick a length (30 s to 5 min) and press **Start recording**. A countdown gives you time to leave the room or take your place.
+3. **Recordings.** Every recording with its type, date and length. Open one to see an echo picture and what the model detected over time, play it, rename it, change its type, share it (zip for training, or the WAV alone) or delete it. The share button at the top zips everything.
+4. **Settings.** Browser access, sound check, loudness, language, countdown, and the signal settings under *Advanced*.
+
+The first time, the home screen shows a short guide, and it offers to turn the media volume up when it is low.
 
 Tips:
 - Put the phone on a stable surface, speaker and mic facing the room, and do not touch it while it runs.
-- Some people, especially children, and most pets can hear 18 kHz. Use the device check and keep the amplitude low (0.3 to 0.5).
+- Some people, especially children, and most pets can hear 18 kHz. Run the sound check and keep the loudness low.
 - Moving the phone or the furniture changes the echoes. The feature design removes static echoes, but a retrain with data from your room is still the biggest improvement.
+
+## Browser access (built-in web server)
+
+Settings > **Browser access** starts a small web server in the app (off by default). The app shows an address such as `http://192.168.1.20:8080` and a 6-digit PIN. Open the address in a browser on a computer or another phone on the same Wi-Fi (or the phone's hotspot) and enter the PIN. The page shows the live result and a short history, starts and stops the sonar, records labelled sessions, and lists recordings with zip and WAV downloads, delete, and *Download all*.
+
+- Protection: PIN login with a random session cookie (HttpOnly, SameSite=Strict); after 5 wrong PINs the login locks for 1 minute, doubling each time up to 15 minutes. **New PIN** logs every browser out. Every change needs a custom header that other web sites cannot send, and recording names are checked so a request cannot reach other files.
+- It is plain HTTP on your local network, so use it on a network you trust. Nothing goes through the internet.
+- While it is on, the app keeps a notification with the address (and a button to turn it off) and keeps the phone's CPU and Wi-Fi awake, which uses more battery.
+- The port (default 8080) can be changed in Settings.
+- The server code is a separate pure Kotlin module (`android/web`) with its own tests.
+
+API, for scripts (all `/api` routes except login need the `sonar_session` cookie; POSTs need the header `X-Sonar: 1`):
+
+| Method and path | What |
+|---|---|
+| `POST /api/login` (`pin=…`) | log in, sets the cookie |
+| `GET /api/status` | live state: `state` (`idle`, `starting`, `countdown`, `empty`, `still`, `moving`, `no_model`), probabilities, volume, errors |
+| `POST /api/start` (`mode=live`, optional `save=1`; or `mode=record`, `label=empty`/`still`/`moving`, `duration=60`) | start |
+| `POST /api/stop` | stop |
+| `GET /api/recordings` | list |
+| `GET /api/recordings/<id>.zip`, `GET /api/recordings/<id>/rx.wav` | download |
+| `POST /api/recordings/<id>/delete` | delete |
+| `GET /api/export.zip` | all recordings |
 
 ## Record training data
 
@@ -59,7 +89,7 @@ Each recording is a folder in `Android/data/com.quantumbilling.sonarpresence/fil
 
 | File | Content |
 |---|---|
-| `metadata.json` | label, room, phone position, signal settings, device model, audio stream info, dropout counters |
+| `metadata.json` | label, title, room, phone position, signal settings, device model, audio stream info, dropout counters |
 | `tx_reference.wav` | one period of the transmitted chirp (float32) |
 | `rx.wav` | microphone recording (float32, mono) |
 | `timing.csv` | output and input timestamps, for checking latency |
@@ -70,7 +100,7 @@ A good first data set, per room and phone position:
 - **still**: 10 recordings of 60 s, one person sitting or lying at different places and distances, breathing normally.
 - **moving**: 10 recordings of 60 s, one person walking, standing up, gesturing.
 
-Use **Export all recordings (zip)** to send them to your computer, then unzip into a folder, for example `data/`.
+Use the share button on the Recordings screen (or *Download all* in the browser page) to get them on your computer, then unzip into a folder, for example `data/`. The zip has the recording folders under `sessions/`. Sessions saved from the home screen are labelled *unlabeled* until you change their type; training skips them.
 
 ## Train your own model
 
@@ -108,12 +138,14 @@ Shows the static echo profile, the moving-target range-time map, the difference 
 Tested:
 - Python: 16 unit tests (signal, matched filter, alignment, features, simulator, file format).
 - Kotlin DSP: 7 tests. Echo profiles, features and model output match Python on golden data (errors below 1e-3).
+- Web server: 10 tests (request parsing, PIN lockout, login and header checks, recording names, a real socket round trip).
+- The full Gradle build runs in GitHub Actions on every push and produces a debug APK.
 - Placeholder model: 97.7% on simulated validation data (97.9% for person vs empty). This only shows the pipeline learns; simulated echoes are much cleaner than a real room.
 - C++ audio engine: compiled and run against a mock of the Oboe API (ring buffer, WAV writer, start and stop).
 - App Kotlin code: compiled against the Android 15 framework.
 
 Not tested yet:
-- A full Gradle build with the Android SDK and NDK, and running on a real phone.
+- Running on a real phone (the screens and the browser page have only been tried on an emulator, whose microphone hears no real echoes).
 - Detection accuracy in a real room.
 
 ## Known limits

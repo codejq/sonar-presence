@@ -21,6 +21,7 @@ shot() { sleep "${2:-2}"; adb exec-out screencap -p > "screenshots/$1.png"; echo
 
 dump_ui() {
   for i in 1 2 3; do
+    adb shell rm -f /sdcard/ui.xml
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb shell cat /sdcard/ui.xml > ui.xml
     # A slow emulator sometimes shows "<app> isn't responding": answer "Wait" first.
@@ -56,10 +57,14 @@ for m in re.finditer(r'<node [^>]*>', xml):
         break
 PY
 }
-tap() {   # tap <mode> <value>
-  dump_ui
-  b=$(find_node "$1" "$2")
-  if [ -n "$b" ]; then adb shell input tap $b; echo "tapped $2"; else note "NOT FOUND: $1 '$2'"; fi
+tap() {   # tap <mode> <value>, retrying while the screen settles
+  for try in 1 2 3; do
+    dump_ui
+    b=$(find_node "$1" "$2")
+    if [ -n "$b" ]; then adb shell input tap $b; echo "tapped $2"; sleep 1; return 0; fi
+    sleep 2
+  done
+  note "NOT FOUND: $1 '$2'"
 }
 scroll_down() { adb shell input swipe 540 1800 540 600 300; sleep 1; }
 

@@ -210,11 +210,11 @@ class SettingsActivity : BaseActivity() {
         val ss = ServerSettings.load(this)
         val running = SonarService.serverRunning
         binding = true
-        swServer.isChecked = ss.enabled
+        if (swServer.isChecked != ss.enabled) swServer.isChecked = ss.enabled
         binding = false
-        btnPort.text = getString(R.string.server_port, ss.port)
+        btnPort.setTextIfChanged(getString(R.string.server_port, ss.port))
         val err = SonarService.serverError
-        tvServerInfo.text = when {
+        tvServerInfo.setTextIfChanged(when {
             running -> {
                 val urls = NetUtil.urls(SonarService.serverPort)
                 if (urls.isEmpty()) getString(R.string.server_on_no_net, ss.pin)
@@ -223,7 +223,7 @@ class SettingsActivity : BaseActivity() {
             ss.enabled && err != null -> err
             ss.enabled -> getString(R.string.server_starting)
             else -> getString(R.string.server_off, ss.pin)
-        }
+        })
     }
 
     private fun askPort() {
